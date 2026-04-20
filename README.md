@@ -166,7 +166,7 @@ Clica em **"Baixar todos como PNG"** e pronto — `carousel_slides.zip` com os 7
 - Quote tweets / reply blocks
 - Link preview cards pro CTA
 - Export CLI nativo (`--export` sem botão manual)
-- Geração automática de imagens (DALL-E / Unsplash / Stable Diffusion)
+- Outros provedores de imagem (Imagen, DALL-E) via `GEMINI_IMAGE_MODEL` ou novo provider
 
 ---
 
