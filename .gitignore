@@ -6,3 +6,5 @@ carousel_slides.zip
 slides/
 .venv/
 venv/
+.env
+assets/.ai_cache/

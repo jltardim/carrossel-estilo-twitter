@@ -82,7 +82,7 @@ Cada slide é intencionalmente minimalista:
 - **Fundo claro ou escuro** — escolha por carrossel
 - **Tipografia Inter** via Google Fonts
 - **Selo verificado** (SVG nativo do X)
-- **Imagens opcionais por slide** — 1, 2, 3 ou 4 em grid estilo X
+- **Imagens opcionais por slide** — manuais ou geradas por IA (Nano Banana)
 - **Download client-side em ZIP** — sem servidor, PNG 1080×1350 via `html-to-image` + `JSZip`
 - **Export Playwright** — alternativa server-side pra automações (ver `SKILL.md`)
 - **Swipe interativo** no preview (pointer events + teclas de seta)
@@ -91,7 +91,7 @@ Cada slide é intencionalmente minimalista:
 
 ## Anexando imagens aos slides
 
-Cole suas imagens em `assets/` e referencie pelo nome no builder:
+### Manual (cola a imagem em `assets/`)
 
 ```python
 slides = [
@@ -102,7 +102,26 @@ slides = [
 ]
 ```
 
-A skill converte pra base64, monta o layout correto (1 fullwidth, 2 side-by-side, 3 com uma grande + 2 stacked, 4 em grid 2×2) e garante que tudo caiba no 4:5.
+### Geradas por IA (Nano Banana / Gemini 2.5 Flash Image)
+
+1. Pega uma key em [aistudio.google.com/apikey](https://aistudio.google.com/apikey) — grátis, ~2 minutos
+2. `export GEMINI_API_KEY=sua_chave`
+3. No slide, usa `generate` com um prompt visual:
+
+```python
+slides = [
+    {"text": "Hook — sem imagem"},
+    {"text": "Problema",
+     "generate": "tangled wires spilling from open server rack"},
+    {"text": "Insight",
+     "generate": "minimalist graph showing 76% success rate, editorial style"},
+    {"text": "CTA — sem imagem"},
+]
+```
+
+A imagem é gerada, cacheada em `assets/.ai_cache/` pelo hash do prompt, e embutida. Um `STYLE_SUFFIX` é automaticamente aplicado pra consistência visual (editorial minimalista, paleta suave, sem texto). **Sem atribuição obrigatória** — a imagem é sua.
+
+> **Regra de ouro pra não saturar:** imagem em ~30–50% dos slides, nunca no 1º (hook) nem no último (CTA), nunca dois seguidos.
 
 ---
 
@@ -137,7 +156,8 @@ Clica em **"Baixar todos como PNG"** e pronto — `carousel_slides.zip` com os 7
 ## Branches
 
 - **`main`** — versão enxuta (só texto, sem imagens)
-- **[`with-images`](../../tree/with-images)** — suporte a anexos de imagem por slide (1, 2, 3 ou 4 em grid)
+- **[`with-images`](../../tree/with-images)** — imagens manuais por slide (1, 2, 3 ou 4 em grid)
+- **[`ai-images`](../../tree/ai-images)** — imagens manuais + geração automática via Nano Banana (Gemini)
 
 ## Recomendações que vêm por aí
 

@@ -1,9 +1,20 @@
 import base64
+import hashlib
+import json
+import os
+import urllib.request
 from pathlib import Path
 
 CWD = Path(__file__).resolve().parent
 ASSETS = CWD.parent / "assets"
 IMG = ASSETS / "profile.jpeg"
+GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image-preview").strip()
+AI_CACHE = ASSETS / ".ai_cache"
+STYLE_SUFFIX = (
+    " Editorial illustration, minimalist, muted palette, soft shadows, "
+    "landscape composition, negative space, no text, no watermarks."
+)
 
 
 def img_to_uri(path: Path) -> str:
@@ -15,6 +26,43 @@ def img_to_uri(path: Path) -> str:
     )
     b64 = base64.b64encode(path.read_bytes()).decode()
     return f"data:{mime};base64,{b64}"
+
+
+def generate_image(prompt: str) -> Path:
+    """Generate an image with Gemini (Nano Banana). Cached by prompt hash."""
+    if not GEMINI_KEY:
+        raise RuntimeError(
+            "GEMINI_API_KEY env var not set. "
+            "Get one at https://aistudio.google.com/apikey"
+        )
+    AI_CACHE.mkdir(parents=True, exist_ok=True)
+    full_prompt = prompt.strip() + STYLE_SUFFIX
+    key = hashlib.sha1(f"{GEMINI_MODEL}|{full_prompt}".lower().encode()).hexdigest()[:12]
+    out = AI_CACHE / f"{key}.png"
+    if out.exists():
+        return out
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}"
+    )
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": full_prompt}]}],
+        "generationConfig": {"responseModalities": ["Text", "Image"]},
+    }).encode()
+    req = urllib.request.Request(
+        url, data=payload, headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = json.load(r)
+
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    for p in parts:
+        inline = p.get("inlineData") or p.get("inline_data")
+        if inline and inline.get("data"):
+            out.write_bytes(base64.b64decode(inline["data"]))
+            return out
+    raise RuntimeError(f"Gemini returned no image for prompt: {prompt!r}")
 
 
 avatar_uri = img_to_uri(IMG)
@@ -45,10 +93,13 @@ TOTAL = len(slides)
 VERIFIED_SVG = f'<svg width="18" height="18" viewBox="0 0 24 24" fill="{X_BLUE}" style="flex-shrink:0;"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>'
 
 def media_block(s):
-    files = s.get("images") or ([s["image"]] if s.get("image") else [])
-    if not files:
-        return ""
-    uris = [img_to_uri(ASSETS / f) for f in files]
+    if s.get("generate"):
+        uris = [img_to_uri(generate_image(s["generate"]))]
+    else:
+        files = s.get("images") or ([s["image"]] if s.get("image") else [])
+        if not files:
+            return ""
+        uris = [img_to_uri(ASSETS / f) for f in files]
     n = len(uris)
     base = f'margin:14px 22px 0;border-radius:16px;overflow:hidden;background:{DIVIDER};'
     if n == 1:

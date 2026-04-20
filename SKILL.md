@@ -299,6 +299,64 @@ slides = [
 - CTA slide: occasionally — a product screenshot or illustration
 - Never "decorative" images — every image should carry information or emotional weight
 
+### Automatic image generation via Nano Banana (Gemini 2.5 Flash Image)
+
+Instead of providing image files, any slide can request an AI-generated image with a prompt. The builder calls the Gemini API (model `gemini-2.5-flash-image-preview`, codename *Nano Banana*), saves the PNG to `assets/.ai_cache/`, and embeds it.
+
+**Setup (one-time):**
+
+1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+2. Click **Create API key** → pick a project (or let Google create one)
+3. Copy the key and export:
+   ```bash
+   export GEMINI_API_KEY=your_key_here
+   ```
+
+**Usage:**
+
+```python
+slides = [
+    {"text": "Hook — no image"},
+    {"text": "Problem slide",
+     "generate": "tangled overlapping folders labeled with architecture terms"},
+    {"text": "Insight slide",
+     "generate": "minimalist data chart showing 76 percent success rate"},
+    {"text": "CTA — no image"},
+]
+```
+
+**Built-in style suffix:** every prompt is automatically wrapped with:
+
+> "Editorial illustration, minimalist, muted palette, soft shadows, landscape composition, negative space, no text, no watermarks."
+
+This keeps visual consistency across slides without the user needing to repeat it. Override via `STYLE_SUFFIX` constant in the builder if you want a different style.
+
+**Caching:** generated images are stored in `assets/.ai_cache/<prompt-hash>.png`. Same prompt = same image, no extra API calls.
+
+**Rules — prevent image saturation:**
+
+1. **Never on every slide.** Aim for ~30–50% (e.g. 3 images in a 7-slide carousel).
+2. **Never on slide 1 (hook).**
+3. **Never on the last slide (CTA).**
+4. **Never two in a row** — always leave at least one text-only slide between image slides.
+5. **Prefer generated images on:**
+   - Slides with metaphors or abstract concepts (perfect fit for illustration)
+   - Slides citing data or studies (small visual chart)
+   - Slides explaining a process (flow/structure visual)
+6. **Skip on:**
+   - Pure opinion / provocation slides
+   - Numbered lists (already visually structured)
+
+**Prompt tips:**
+
+- Be visual, not conceptual. Bad: "the cost of bad architecture". Good: "tangled wires spilling out of an open server rack".
+- Never include text or numbers in the generated image (the text lives in the slide body). The style suffix already enforces this.
+- Landscape composition is required — the image block is 16:9 aspect ratio inside the slide.
+
+**No attribution required:** images are generated, not stock. No credits file needed.
+
+**Fallback when no key is set:** `generate_image()` raises with a clear message. Manual `image` / `images` fields keep working — generation is purely additive.
+
 ### What NOT to include
 
 - No engagement bar (reply/repost/like/view icons)
