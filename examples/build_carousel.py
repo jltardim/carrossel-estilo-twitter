@@ -31,22 +31,40 @@ ICON_COLOR = "#536471"
 X_BLUE = "#1D9BF0"
 
 slides = [
-    "Time seguiu Clean Architecture à risca.\n\n6 meses depois, adotou IA com Claude Code.\n\nProdutividade CAIU.\n\nAdicionar um campo novo tocava 18 arquivos.",
-    "Cada arquivo a mais = token a mais.\n\nCada indireção = um pulo a mais pra IA entender.\n\nCada abstração sem propósito = ruído.\n\nVocê paga pela sua escolha de design. Em dólar.",
-    "Paper Navigation Paradox (2026):\n\nCom Dependency Injection, Claude Code acerta só 76% dos arquivos relevantes.\n\n1 em cada 4 arquivos críticos some. Silenciosamente.",
-    "Por que a IA sugere Clean Arch quando você pede \"arquitetura boa\"?\n\nEla foi treinada com blogs sobre Event Sourcing, CQRS, Hexagonal.\n\nNinguém escreve \"fiz um CRUD em 3 arquivos e roda há 5 anos\".\n\nA média da internet é enviesada pro complexo.",
-    "DDD estratégico ficou MAIS importante com IA:\n\n• Bounded context\n• Linguagem ubíqua\n• Pasta por domínio\n\nEscopo menor = menos token, menos alucinação.\n\nDDD tático (interface pra cada repo, use case pra cada CRUD) virou cerimônia.",
-    "A regra que funciona:\n\n1. Monolítico com pastas por domínio\n2. Dentro: flat (entrada → lógica → persistência)\n3. Abstrai SÓ quando a dor justificar\n\nYAGNI não é novo. A IA só tornou o custo mensurável.",
-    "A pergunta desconfortável:\n\nVocê defende a arquitetura do seu projeto por fundamento ou por hábito?\n\nConsegue justificar cada camada com o problema real que ela resolve?\n\nSegue @patrick_rosa — próximo post é sobre microserviços.",
+    {"text": "Time seguiu Clean Architecture à risca.\n\n6 meses depois, adotou IA com Claude Code.\n\nProdutividade CAIU.\n\nAdicionar um campo novo tocava 18 arquivos."},
+    {"text": "Cada arquivo a mais = token a mais.\n\nCada indireção = um pulo a mais pra IA entender.\n\nCada abstração sem propósito = ruído.\n\nVocê paga pela sua escolha de design. Em dólar."},
+    {"text": "Paper Navigation Paradox (2026):\n\nCom Dependency Injection, Claude Code acerta só 76% dos arquivos relevantes.\n\n1 em cada 4 arquivos críticos some. Silenciosamente."},
+    {"text": "Por que a IA sugere Clean Arch quando você pede \"arquitetura boa\"?\n\nEla foi treinada com blogs sobre Event Sourcing, CQRS, Hexagonal.\n\nNinguém escreve \"fiz um CRUD em 3 arquivos e roda há 5 anos\".\n\nA média da internet é enviesada pro complexo."},
+    {"text": "DDD estratégico ficou MAIS importante com IA:\n\n• Bounded context\n• Linguagem ubíqua\n• Pasta por domínio\n\nEscopo menor = menos token, menos alucinação.\n\nDDD tático (interface pra cada repo, use case pra cada CRUD) virou cerimônia."},
+    {"text": "A regra que funciona:\n\n1. Monolítico com pastas por domínio\n2. Dentro: flat (entrada → lógica → persistência)\n3. Abstrai SÓ quando a dor justificar\n\nYAGNI não é novo. A IA só tornou o custo mensurável."},
+    {"text": "A pergunta desconfortável:\n\nVocê defende a arquitetura do seu projeto por fundamento ou por hábito?\n\nConsegue justificar cada camada com o problema real que ela resolve?\n\nSegue @patrick_rosa — próximo post é sobre microserviços."},
 ]
 
 TOTAL = len(slides)
 
 VERIFIED_SVG = f'<svg width="18" height="18" viewBox="0 0 24 24" fill="{X_BLUE}" style="flex-shrink:0;"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg>'
 
+def media_block(s):
+    files = s.get("images") or ([s["image"]] if s.get("image") else [])
+    if not files:
+        return ""
+    uris = [img_to_uri(ASSETS / f) for f in files]
+    n = len(uris)
+    base = f'margin:14px 22px 0;border-radius:16px;overflow:hidden;background:{DIVIDER};'
+    if n == 1:
+        return f'<div class="x-media" style="{base}aspect-ratio:16/9;border:1px solid {DIVIDER};"><img src="{uris[0]}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>'
+    if n == 2:
+        imgs = "".join(f'<img src="{u}" style="width:100%;height:100%;object-fit:cover;">' for u in uris)
+        return f'<div class="x-media" style="{base}display:grid;grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:16/9;">{imgs}</div>'
+    if n == 3:
+        return f'<div class="x-media" style="{base}display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:16/9;"><img src="{uris[0]}" style="width:100%;height:100%;object-fit:cover;grid-row:span 2;"><img src="{uris[1]}" style="width:100%;height:100%;object-fit:cover;"><img src="{uris[2]}" style="width:100%;height:100%;object-fit:cover;"></div>'
+    imgs = "".join(f'<img src="{u}" style="width:100%;height:100%;object-fit:cover;">' for u in uris[:4])
+    return f'<div class="x-media" style="{base}display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:1/1;">{imgs}</div>'
 
-def build_slide(text):
-    body = text.replace("\n", "<br>")
+
+def build_slide(s):
+    body = s["text"].replace("\n", "<br>")
+    media = media_block(s)
     return f'''
     <div class="x-slide" style="width:420px;height:525px;flex-shrink:0;background:{SLIDE_BG};display:flex;flex-direction:column;justify-content:center;">
       <div class="x-header" style="display:flex;align-items:center;gap:12px;padding:0 22px 14px;">
@@ -64,10 +82,11 @@ def build_slide(text):
       <div class="x-content" style="padding:0 22px;">
         <p class="x-font" style="font-size:20px;font-weight:400;line-height:1.55;color:{TEXT_PRIMARY};margin:0;">{body}</p>
       </div>
+      {media}
     </div>'''
 
 
-slides_html = "".join(build_slide(t) for t in slides)
+slides_html = "".join(build_slide(s) for s in slides)
 dots_html = "".join(f'<div class="x-dot" data-idx="{i}" style="width:6px;height:6px;border-radius:50%;background:{"#0F1419" if i==0 else "#CFD9DE"};transition:background .2s;cursor:pointer;"></div>' for i in range(TOTAL))
 
 html = f'''<!DOCTYPE html>

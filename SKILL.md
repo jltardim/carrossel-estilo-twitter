@@ -240,6 +240,65 @@ No `flex:1`, no fixed height — the content is as tall as the text, and the par
 - Last slide is the CTA (follow, save, share)
 - Do NOT repeat the same intro phrase on every slide
 
+### Image attachments (optional per slide)
+
+Any slide can include an image below the text, rendered X-style: rounded 16px, full-width inside safe zone, bordered with `DIVIDER`.
+
+**Data shape:**
+
+```python
+slides = [
+    {"text": "Tweet text only"},                                  # no image
+    {"text": "With chart below", "image": "chart.png"},           # single image
+    {"text": "Two images", "images": ["a.jpg", "b.jpg"]},         # two — side by side
+    {"text": "Three", "images": ["a.jpg", "b.jpg", "c.jpg"]},     # three — first big left, stack right
+    {"text": "Four", "images": ["a.jpg", "b.jpg", "c.jpg", "d.jpg"]}, # 2×2 grid
+]
+```
+
+**Rules:**
+
+1. Images live in `{cwd}/assets/` — filename only in the slide spec.
+2. **Always embed as base64 `data:` URI** (same rules as the profile photo — check format with `file`, use Python to build HTML).
+3. Image block renders **below** the text, separated by ~14px margin.
+4. Max combined height (image + text + header) must fit in the 420×525 viewport. If content overflows, reduce text length before reducing image size.
+5. `object-fit: cover` — crop, never squash.
+
+**HTML template (single image):**
+
+```html
+<div class="x-media" style="margin:14px 22px 0;border:1px solid {DIVIDER};border-radius:16px;overflow:hidden;aspect-ratio:16/9;">
+  <img src="{image_uri}" style="width:100%;height:100%;object-fit:cover;display:block;">
+</div>
+```
+
+**HTML template (2 images — side by side):**
+
+```html
+<div class="x-media" style="margin:14px 22px 0;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:16/9;background:{DIVIDER};">
+  <img src="{uri_a}" style="width:100%;height:100%;object-fit:cover;">
+  <img src="{uri_b}" style="width:100%;height:100%;object-fit:cover;">
+</div>
+```
+
+**HTML template (2×2 grid for 4 images):**
+
+```html
+<div class="x-media" style="margin:14px 22px 0;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:1/1;background:{DIVIDER};">
+  <img src="{uri_a}" style="width:100%;height:100%;object-fit:cover;">
+  <img src="{uri_b}" style="width:100%;height:100%;object-fit:cover;">
+  <img src="{uri_c}" style="width:100%;height:100%;object-fit:cover;">
+  <img src="{uri_d}" style="width:100%;height:100%;object-fit:cover;">
+</div>
+```
+
+**When to use images:**
+
+- Slide 1 (hook): rarely — text hook is usually stronger
+- Middle slides with data: chart, screenshot, graph → reinforces the insight
+- CTA slide: occasionally — a product screenshot or illustration
+- Never "decorative" images — every image should carry information or emotional weight
+
 ### What NOT to include
 
 - No engagement bar (reply/repost/like/view icons)

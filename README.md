@@ -82,11 +82,27 @@ Cada slide é intencionalmente minimalista:
 - **Fundo claro ou escuro** — escolha por carrossel
 - **Tipografia Inter** via Google Fonts
 - **Selo verificado** (SVG nativo do X)
+- **Imagens opcionais por slide** — 1, 2, 3 ou 4 em grid estilo X
 - **Download client-side em ZIP** — sem servidor, PNG 1080×1350 via `html-to-image` + `JSZip`
 - **Export Playwright** — alternativa server-side pra automações (ver `SKILL.md`)
 - **Swipe interativo** no preview (pointer events + teclas de seta)
 
-> Suporte a imagens por slide está na branch [`with-images`](../../tree/with-images).
+---
+
+## Anexando imagens aos slides
+
+Cole suas imagens em `assets/` e referencie pelo nome no builder:
+
+```python
+slides = [
+    {"text": "Tweet só texto"},
+    {"text": "Com imagem", "image": "chart.png"},
+    {"text": "Duas imagens", "images": ["before.jpg", "after.jpg"]},
+    {"text": "2×2 grid", "images": ["a.jpg", "b.jpg", "c.jpg", "d.jpg"]},
+]
+```
+
+A skill converte pra base64, monta o layout correto (1 fullwidth, 2 side-by-side, 3 com uma grande + 2 stacked, 4 em grid 2×2) e garante que tudo caiba no 4:5.
 
 ---
 
