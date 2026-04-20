@@ -121,7 +121,8 @@ Clica em **"Baixar todos como PNG"** e pronto — `carousel_slides.zip` com os 7
 ## Branches
 
 - **`main`** — versão enxuta (só texto, sem imagens)
-- **[`with-images`](../../tree/with-images)** — suporte a anexos de imagem por slide (1, 2, 3 ou 4 em grid)
+- **[`with-images`](../../tree/with-images)** — imagens manuais por slide (1, 2, 3 ou 4 em grid)
+- **[`ai-images`](../../tree/ai-images)** — imagens manuais + geração automática via Nano Banana (Gemini)
 
 ## Recomendações que vêm por aí
 
@@ -130,7 +131,6 @@ Clica em **"Baixar todos como PNG"** e pronto — `carousel_slides.zip` com os 7
 - Quote tweets / reply blocks
 - Link preview cards pro CTA
 - Export CLI nativo (`--export` sem botão manual)
-- Geração automática de imagens (DALL-E / Unsplash / Stable Diffusion)
 
 ---
 
