@@ -1,0 +1,7 @@
+Cole aqui a sua foto de perfil.
+
+Arquivo esperado: `profile.jpeg` (ou `.jpg`, `.png`, `.webp`)
+
+A skill procura automaticamente por uma imagem nesta pasta e usa como avatar no header de todos os slides. Formato quadrado recomendado (ex: 400×400px ou maior) — vai ser recortado em círculo.
+
+Se você não colocar uma foto aqui, a skill vai procurar em `~/.claude/skills/instagram-carousel-tweet/assets/` como fallback.

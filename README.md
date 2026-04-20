@@ -97,9 +97,9 @@ carrossel-estilo-twitter/
 ├── SKILL.md              # a skill em si (carregada pelo Claude Code)
 ├── README.md             # este arquivo
 ├── assets/
-│   └── profile.jpeg      # foto de exemplo (substitua pela sua)
+│   └── PLACE_PROFILE_PHOTO_HERE.txt  # cole sua foto de perfil aqui (profile.jpeg)
 └── examples/
-    └── build_carousel.py # exemplo funcional completo (7 slides)
+    └── build_carousel.py             # exemplo funcional completo (7 slides)
 ```
 
 ---
