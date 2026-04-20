@@ -9,7 +9,7 @@ CWD = Path(__file__).resolve().parent
 ASSETS = CWD.parent / "assets"
 IMG = ASSETS / "profile.jpeg"
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image-preview").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview").strip()
 AI_CACHE = ASSETS / ".ai_cache"
 STYLE_SUFFIX = (
     " Editorial illustration, minimalist, muted palette, soft shadows, "

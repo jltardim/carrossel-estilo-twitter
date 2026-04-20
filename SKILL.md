@@ -299,63 +299,93 @@ slides = [
 - CTA slide: occasionally — a product screenshot or illustration
 - Never "decorative" images — every image should carry information or emotional weight
 
-### Automatic image generation via Nano Banana (Gemini 2.5 Flash Image)
+### Automatic image generation via Nano Banana (Gemini 3.1 Flash Image)
 
-Instead of providing image files, any slide can request an AI-generated image with a prompt. The builder calls the Gemini API (model `gemini-2.5-flash-image-preview`, codename *Nano Banana*), saves the PNG to `assets/.ai_cache/`, and embeds it.
+Any slide can request an AI-generated image. The builder calls Gemini (default model `gemini-3.1-flash-image-preview`, codename *Nano Banana*) and embeds the PNG.
 
 **Setup (one-time):**
 
-1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-2. Click **Create API key** → pick a project (or let Google create one)
-3. Copy the key and export:
-   ```bash
-   export GEMINI_API_KEY=your_key_here
-   ```
+1. Get a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+2. `export GEMINI_API_KEY=...` (persist in `~/.zshrc` / `~/.bashrc`)
+3. Optional: override model with `export GEMINI_IMAGE_MODEL=...`
 
-**Usage:**
+**Data shape:**
 
 ```python
-slides = [
-    {"text": "Hook — no image"},
-    {"text": "Problem slide",
-     "generate": "tangled overlapping folders labeled with architecture terms"},
-    {"text": "Insight slide",
-     "generate": "minimalist data chart showing 76 percent success rate"},
-    {"text": "CTA — no image"},
-]
+{"text": "...", "generate": "full descriptive prompt for the visual"}
 ```
 
-**Built-in style suffix:** every prompt is automatically wrapped with:
+### The two hard gates before adding `generate` to a slide
 
-> "Editorial illustration, minimalist, muted palette, soft shadows, landscape composition, negative space, no text, no watermarks."
+An image is only valid for a slide that passes **BOTH** gates. If either fails, no image.
 
-This keeps visual consistency across slides without the user needing to repeat it. Override via `STYLE_SUFFIX` constant in the builder if you want a different style.
+#### Gate 1 — Does it fit? (space budget)
 
-**Caching:** generated images are stored in `assets/.ai_cache/<prompt-hash>.png`. Same prompt = same image, no extra API calls.
+The viewport is 420×525 with header ~64px, image block 16:9 ≈ 211px, and margins. That leaves about **7 lines of body text** when an image is present. Count before adding:
 
-**Rules — prevent image saturation:**
+- **≤ ~180 chars** of body text → safe to add image
+- **~180–220 chars** → borderline, shrink text or skip image
+- **> 220 chars** → NO image, ever
 
-1. **Never on every slide.** Aim for ~30–50% (e.g. 3 images in a 7-slide carousel).
-2. **Never on slide 1 (hook).**
-3. **Never on the last slide (CTA).**
-4. **Never two in a row** — always leave at least one text-only slide between image slides.
-5. **Prefer generated images on:**
-   - Slides with metaphors or abstract concepts (perfect fit for illustration)
-   - Slides citing data or studies (small visual chart)
-   - Slides explaining a process (flow/structure visual)
-6. **Skip on:**
-   - Pure opinion / provocation slides
-   - Numbered lists (already visually structured)
+Rule of thumb: if the slide's text has more than 3 short paragraphs or 4+ bullet points, skip. Don't crop. Don't shrink font. Don't compromise readability to squeeze an image in.
 
-**Prompt tips:**
+#### Gate 2 — Does it make sense? (semantic fit)
 
-- Be visual, not conceptual. Bad: "the cost of bad architecture". Good: "tangled wires spilling out of an open server rack".
-- Never include text or numbers in the generated image (the text lives in the slide body). The style suffix already enforces this.
-- Landscape composition is required — the image block is 16:9 aspect ratio inside the slide.
+An image must reinforce meaning, not decorate. Ask:
 
-**No attribution required:** images are generated, not stock. No credits file needed.
+- "Does this visual add a second channel of understanding the text doesn't?" → add
+- "Would a reader's comprehension drop if I removed it?" → if not, skip
+- "Is this illustrating a metaphor, dataset, or structure already named in the text?" → add
+- "Is this just a generic tech stock photo to fill space?" → skip
 
-**Fallback when no key is set:** `generate_image()` raises with a clear message. Manual `image` / `images` fields keep working — generation is purely additive.
+**Strong semantic fits:**
+- Numbers/stats in text → chart or proportion visualization
+- Explicit metaphor ("tangled", "pile", "weight") → literal illustration of that metaphor
+- Structural concept (modules, layers, flows) → diagram
+- Before/after contrast → two-panel illustration
+
+**Weak fits (skip):**
+- Pure opinion / provocation slides
+- Numbered lists or bullet slides (already structured visually)
+- Abstract philosophical statements without visual anchor
+- Hook slides (slide 1) and CTA slides (last) — text is the star
+
+#### Context-aware prompt generation
+
+The `generate` prompt must be written based on the **full slide text**, not just a keyword. A one-line prompt derived from a single phrase produces generic imagery.
+
+**Bad** (shallow, keyword-only):
+```python
+{"text": "Paper Navigation Paradox (2026):\n\nCom Dependency Injection, Claude Code acerta só 76% dos arquivos relevantes.\n\n1 em cada 4 arquivos críticos some.",
+ "generate": "data chart"}
+```
+
+**Good** (full context, specific visual):
+```python
+{"text": "Paper Navigation Paradox (2026):\n\nCom Dependency Injection, Claude Code acerta só 76% dos arquivos relevantes.\n\n1 em cada 4 arquivos críticos some.",
+ "generate": "abstract minimalist bar chart with four vertical bars arranged left to right — three filled in muted blue/yellow/green tones and the fourth bar shown only as a faded outline — visualizing 3 out of 4 items found, clean geometric dataviz, editorial style"}
+```
+
+The prompt should:
+1. **Reference the specific claim or number** from the slide text
+2. **Describe the concrete visual**, not the concept
+3. **Match the slide's emotional tone** (critical, analytical, surprising)
+4. **Stay landscape** (16:9) and **text-free** (the slide text is the message)
+
+The built-in `STYLE_SUFFIX` adds "editorial illustration, minimalist, muted palette, soft shadows, landscape composition, negative space, no text, no watermarks" automatically — don't repeat those words.
+
+#### Per-carousel budget
+
+- **7-slide carousel:** 0–2 images (never exceed 2). Often just 1 is ideal.
+- **10-slide carousel:** 0–3 images.
+- **Never two image slides adjacent** — always leave at least one text-only slide between them.
+- **Never image on slide 1 or the last slide.**
+
+When in doubt, **skip**. A clean text-only slide always beats a forced image that muddles comprehension.
+
+**Caching:** generated images are stored in `assets/.ai_cache/<prompt-hash>.png`. Same model + same prompt = same image, no extra API calls. Cache key includes model name — switching models invalidates cache.
+
+**No attribution required** — images are generated, user-owned.
 
 ### What NOT to include
 
